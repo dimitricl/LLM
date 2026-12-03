@@ -1,7 +1,9 @@
 # PROJECT_STATUS
-Updated: 2026-11-18
+Updated: 2026-12-03
 
 ## Current state
+- 2026-12-03: restart planned on a Windows PC (RTX 5060 8 GB, Ryzen 7 5700X, 32 GB) — see `docs/PROMPT_WINDOWS.md` (pushed, f6313bf). Windows inference and CUDA training untested; PyPI has Windows wheels for `mlx` / `mlx-cpu` 0.32.5.
+- 2026-12-03 diagnosis: SFT v8 build kept 39/9893 teacher answers (duplicate 4871, no final punctuation 2703, too long 2087); ~13 % multi-turn conversations in train. Cause of the truncation-like rejects unverified.
 - PROJECT CLOSED 2026-11-18. `main` contains everything (PRs #1 V9 and #2 LFM3 recipe merged) on github.com/dimitricl/LLM (public). Branches feat/* are merged/historical. GitHub Releases hold the heavy files: `tinyllm-v9-models` (8 bundles, 899 MB), `tinyllm-v9-checkpoints` (3 `best` checkpoints + tokenizer, 1.5 GB), `tinyllm-v9-corpus` (tokenized corpus, 2 parts, 2.7 GB, SHA256SUMS). Restore steps: `MODELS.md`. Index of everything: `MODELS.md`; small datasets in `datasets/`.
 - Local folder is now ~873 MB: `runs/`, `data/` (except tracked `data/eval/`) and `.venv` were deleted (published on Releases; also backed up in `~/backups/tinyllm/`). To work again: `uv sync`, then download the releases. `exports/` (8 bundles) kept locally. A zip of the folder is at `/Volumes/Lexar/Projects/LLM.zip`. The `llm-eval/` folder (LFM3 model, LoRA adapter, results) was deleted; the LFM3 track is abandoned (recipe kept in docs/JARVIS_LFM3.md); a restart would be from scratch.
 - Jarvis v2 on user's MacBook Air (manual test): ~226 tok/s, 32 MB RAM shown by the chat UI (earlier V9 bundle: 159 MB by another method); known defect: answers "Je suis TinyLLM" after the user gives a name. Unverified: restoring from the releases was never tested end to end. Known failing test `test_train_config_has_max_hours` (pre-existing, ignored).
