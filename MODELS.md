@@ -20,7 +20,16 @@ Neutral bench = `scripts/bench_neutral.py` (45 cases, one run, regex scoring). D
 | `tinyllm-v9-conv` | `sft_v9_conv` step 3000 | int8 + fp16 embeddings | 107 MB | 11 | Negative result: loses short reflexes |
 
 Known limits: no reliable factual knowledge, the `<think>` format does not generalize to rephrased
-problems (41/63 on seen wording, 6 to 10/63 otherwise), server RAM about 270 MB once in use (see below).
+problems (41/63 on seen wording, 6 to 10/63 otherwise), unreliable arithmetic even with the calculator
+(31/100, `scripts/bench_arithmetic.py`), MLX server RAM about 270 MB once in use (see below; the native
+engine in `native/` peaks around 42 MB).
+
+## `tinyllm-v9-jarvis4-native` (test build, GitHub pre-release of the same name)
+
+Jarvis 4 (multi-turn conversation) packaged with the native engine: no MLX, any Python 3, `./run.sh`.
+Conversation judge 29/38 (Jarvis 2: 8/38), neutral bench with tools 24/22/23 (20/19/20), chat
+regression 14/21 (18/21, **failed criterion**), 43 MB peak on a Mac mini M4. Details and defects:
+`docs/JARVIS_V9_V4.md`.
 
 ## `tinyllm-v9-jarvis2`: speed and memory (2026-12-08)
 

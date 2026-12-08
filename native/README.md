@@ -1,4 +1,4 @@
-# Native engine for `tinyllm-v9-jarvis2` (Apple Silicon, no MLX)
+# Native engine for TinyLLM v9 int8 bundles (Apple Silicon, no MLX)
 
 C/NEON inference on the CPU with the int8 weights mapped read-only, plus a standard-library
 Python server (same HTTP API and tools as the bundle server). No third-party dependency.

@@ -16,7 +16,8 @@
 - [ ] Port tool-aware streaming loop to scripts/serve.py (only the bundle server has it)
 - [ ] Runtime check: compare the model's final number with the tool result (copy errors)
 - [ ] Test exports/tinyllm-v9-jarvis2 on the MacBook Air (RAM, speed, persona over several turns)
-- [ ] Native engine: review `feat/native-engine` (committed locally; MacBook Air M3 test done: 41 MB, 400 tok/s)
+- [ ] Native engine: review and merge `feat/native-engine` (pushed; MacBook Air M3 test done: 41 MB, 400 tok/s)
 - [ ] Native engine: faster prompt evaluation (380 ms for 400 tokens on M4)
 - [ ] After jarvis3: retry with factual Q&A and many more tool rows, keep some unknown-answer examples
 - [x] Next SFT (jarvis3, done): add factual Q&A, drop most refusal templates (present in `build_annealing_v8.py`), lower the tool/arithmetic share (hypothesis: it causes `calc` calls on factual questions); check with `scripts/probe_knowledge.py`
+- [ ] jarvis5: digit-level numbers, time vs weather, chained sums, "not told" cases, Italy -> Milan
