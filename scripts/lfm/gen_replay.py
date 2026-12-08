@@ -12,8 +12,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 from pathlib import Path
+
+os.environ.setdefault("MLX_ENABLE_TF32", "0")  # CUDA only, see tinyllm/__init__.py
+os.environ.setdefault("MLX_USE_CUDA_GRAPHS", "0")
 
 
 def sample_prompts(source: Path, count: int, seed: int) -> list[str]:

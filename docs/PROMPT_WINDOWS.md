@@ -42,7 +42,9 @@ Les deux scripts d'évaluation passent par `native/` : sur ce PC, il faudra les 
 - `uv sync --python 3.12` (ne pas ajouter de `.python-version` : le Mac serait affecté).
 - `MLX_ENABLE_TF32=0` et `MLX_USE_CUDA_GRAPHS=0` : posés par `tinyllm/__init__.py` sous Linux et par les scripts de run. Les garder : sans le premier un test de parité échoue, le second évite le bug MLX #4700 (sorties corrompues sur sm_120, ouvert le 2026-12-08).
 - Essai du 2026-12-03 (`docs/PROMPT_WINDOWS_REPONSE.md`, 50 steps) : ~22 400 tok/s avec graphes, ~19 800 sans.
-- Essai du 2026-12-08 (15 min, sans graphes) : 17 955 tok/s, 4,4 fois le M4 ; VRAM totale 5,0 Go sur 8 ; 63 °C au maximum ; aucune perte anormale.
+- Essai du 2026-12-08 (15 min, sans graphes) : 17 955 tok/s, 4,4 fois le M4 ; VRAM totale 5,0 Go sur 8 ; 63 °C au maximum ; aucune perte anormale. Débit médian 18 428 tok/s, environ 7 % sous les ~19 800 du 12-03 (sans graphes dans les deux cas) : cause de l'écart non établie.
+- L'`origin` de `~/LLM` est le clone Windows (`/mnt/c/.../GitHub/LLM`), pas GitHub : un commit fait dans WSL doit être récupéré par le clone Windows avant d'être poussé.
+- La section 4 du rapport du 12-03 est déjà appliquée sur cette branche, sauf `psutil` (rendu optionnel, ne pas l'ajouter) et `uv python pin`.
 - Bancs d'évaluation et génération longue sur CUDA : non testés.
 
 ## Données

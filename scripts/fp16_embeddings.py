@@ -8,9 +8,13 @@ For int8/int4 bundles this shrinks embeddings, scales and norms (~36 MB less on 
 
 from __future__ import annotations
 
+import os
 import sys
 
 import mlx.core as mx
+
+os.environ.setdefault("MLX_ENABLE_TF32", "0")  # CUDA only, see tinyllm/__init__.py
+os.environ.setdefault("MLX_USE_CUDA_GRAPHS", "0")
 
 
 def main() -> None:
