@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Tiny LLM from scratch in MLX"
 requires-python = ">=3.11"
 dependencies = [
-    "mlx>=0.22",
+    "mlx>=0.22; sys_platform != 'linux'",
+    "mlx[cuda12]>=0.32.5; sys_platform == 'linux'",
+    "nvidia-cuda-runtime-cu12==12.9.*; sys_platform == 'linux'",  # CUDA headers
     "numpy>=1.26",
     "tokenizers>=0.20",
     "datasets>=3.0",
@@ -13,6 +15,10 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.7"]
+
+[tool.uv]
+# nvidia-cudnn-cu12 9.29.0.40 ships a Windows wheel only.
+constraint-dependencies = ["nvidia-cudnn-cu12<9.29; sys_platform == 'linux'"]
 
 [build-system]
 requires = ["hatchling"]

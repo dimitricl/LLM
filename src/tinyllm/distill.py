@@ -18,7 +18,6 @@ import mlx.core as mx
 import mlx.nn as nn
 import mlx.optimizers as optim
 import numpy as np
-import psutil
 from mlx.utils import tree_flatten, tree_map
 
 from tinyllm.checkpoint import load_checkpoint, save_checkpoint
@@ -27,21 +26,14 @@ from tinyllm.model import TinyLM
 from tinyllm.sft_data import SUPPORTED_SEQUENCE_LAYOUTS
 from tinyllm.sft_dataset import SFTSequenceDataset
 
+# psutil is optional there, see its docstring.
+from tinyllm.sft_train import get_memory_usage
+
 _STOP = {"requested": False}
 
 
 def request_stop(signum, frame) -> None:
     _STOP["requested"] = True
-
-
-def get_memory_usage() -> dict:
-    """Get current memory usage in GB."""
-    process = psutil.Process()
-    mem_info = process.memory_info()
-    return {
-        "rss_gb": mem_info.rss / (1024**3),
-        "vms_gb": mem_info.vms / (1024**3),
-    }
 
 
 def cast_tree(tree, dtype):

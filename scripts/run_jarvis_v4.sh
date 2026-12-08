@@ -6,6 +6,7 @@
 #   conversation judge >= 22/38 at T=0 (jarvis2 and jarvis3: 8), neutral calcul >= 6/8 and
 #   ignorance >= 3/4 on two seeds out of three, facts said in chat >= 8/40, regression >= 17/21.
 set -e
+export MLX_ENABLE_TF32=0 MLX_USE_CUDA_GRAPHS=0  # CUDA only, ignored on Metal
 cd "$(dirname "$0")/.."
 export PYTHONPATH=src PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 PY=.venv/bin/python

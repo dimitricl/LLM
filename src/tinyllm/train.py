@@ -53,6 +53,11 @@ def _device_info():
     return mx.device_info() if hasattr(mx, "device_info") else mx.metal.device_info()
 
 
+def _memory_size(info: dict) -> int:
+    # Metal reports "memory_size", the CUDA backend reports "total_memory".
+    return info["memory_size"] if "memory_size" in info else info["total_memory"]
+
+
 def _memory_function(name):
     return getattr(mx, name, None) or getattr(mx.metal, name)
 
@@ -112,8 +117,7 @@ def train(
     max_steps: int | None = None,
     force: bool = False,
 ) -> dict:
-    info = _device_info()
-    memory_size = info["memory_size"]
+    memory_size = _memory_size(_device_info())
     _memory_function("set_memory_limit")(int(0.7 * memory_size))
     _memory_function("set_cache_limit")(1 * 2**30)
 

@@ -3,6 +3,7 @@
 # Needs data/sft/packed_v9_jarvis3 (scripts/build_jarvis_v9_facts.py).
 #   nohup scripts/run_jarvis_v3.sh > logs/jarvis3_run.log 2>&1 &
 set -e
+export MLX_ENABLE_TF32=0 MLX_USE_CUDA_GRAPHS=0  # CUDA only, ignored on Metal
 cd "$(dirname "$0")/.."
 export PYTHONPATH=src PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 PY=.venv/bin/python

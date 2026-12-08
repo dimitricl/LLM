@@ -2,6 +2,7 @@
 # V9 Jarvis v2 pipeline: data -> 600-step annealing -> evals -> bundle export.
 # Run from the repo root:  nohup scripts/run_jarvis_v2.sh > logs/jarvis_v2.log 2>&1 &
 set -e
+export MLX_ENABLE_TF32=0 MLX_USE_CUDA_GRAPHS=0  # CUDA only, ignored on Metal
 cd "$(dirname "$0")/.."
 PY=.venv/bin/python
 R=${EVAL_RESULTS:-/tmp/tinyllm-eval-results}  # the old llm-eval folder was deleted
