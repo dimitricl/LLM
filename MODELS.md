@@ -20,4 +20,24 @@ Neutral bench = `scripts/bench_neutral.py` (45 cases, one run, regex scoring). D
 | `tinyllm-v9-conv` | `sft_v9_conv` step 3000 | int8 + fp16 embeddings | 107 MB | 11 | Negative result: loses short reflexes |
 
 Known limits: no reliable factual knowledge, the `<think>` format does not generalize to rephrased
-problems (41/63 on seen wording, 6 to 10/63 otherwise), process RAM about 160 MB.
+problems (41/63 on seen wording, 6 to 10/63 otherwise), server RAM about 270 MB once in use (see below).
+
+## `tinyllm-v9-jarvis2`: speed and memory (2026-12-08)
+
+Speed: `.venv/bin/python bench.py` (shipped in the bundle): 200 greedy tokens, end-of-sequence
+ignored, 10 runs after one warm-up, model only (no server overhead).
+
+| Machine | Median tok/s |
+|---|---|
+| Mac mini M4 (16 GB) | 400 |
+| MacBook Air M3 | 290 and 361 (two separate series) |
+
+Memory: server process, macOS `footprint` (physical footprint, as in Activity Monitor).
+
+| State | M3 | M4 |
+|---|---|---|
+| Just started (weights not loaded yet: MLX is lazy) | 51 MB | 51 MB |
+| After 20 requests | 269 MB (peak 272) | 277 MB (peak 279) |
+| After 200 requests | 264 MB (peak 272) | not measured |
+
+MLX arrays alone, during a 200-token generation on the M3: 112 MB peak.
