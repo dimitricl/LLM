@@ -53,3 +53,9 @@ Les deux scripts d'évaluation passent par `native/` : sur ce PC, il faudra les 
 - La restauration depuis les releases n'a jamais été testée de bout en bout ; vérifie les SHA256. Un test échoue déjà : `test_train_config_has_max_hours`.
 
 Aucun entraînement de plus d'une heure sans mon accord, toujours avec reprise par checkpoint, et mise en veille désactivée pour les longs runs.
+
+## Fin de session : retour vers le Mac
+Le Mac ne saura que ce qui est dans le dépôt. Avant de terminer :
+1. Mets à jour `docs/ctx` (faits vérifiés : ce qui a été fait, mesures, décisions, suite prévue).
+2. Commite sur ta branche, puis demande-moi l'accord pour la pousser.
+3. Donne-moi le nom de la branche. Les fichiers lourds (poids, checkpoints, corpus) ne vont pas dans git : dis-moi où ils sont et lesquels rapporter sur le Mac.
