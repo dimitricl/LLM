@@ -2,7 +2,7 @@
 Updated: 2026-12-08
 
 ## Current state
-- 2026-12-08 jarvis4 (`runs/sft_v9_jarvis4`, 2400 steps, val_loss 1.163; export `exports/tinyllm-v9-jarvis4`): test build published as pre-release `tinyllm-v9-jarvis4-native`; fails the regression bar (14/21), jarvis2 stays the reference. Full results: `docs/JARVIS_V9_V4.md`. Its checkpoint is only on the project drive (not backed up, not published).
+- 2026-12-08 jarvis4 (`runs/sft_v9_jarvis4`, 2400 steps, val_loss 1.163; export `exports/tinyllm-v9-jarvis4`): test build published as pre-release `tinyllm-v9-jarvis4-native`; fails the regression bar (14/21), jarvis2 stays the reference. Full results: `docs/JARVIS_V9_V4.md`. Its `best` checkpoint is backed up in `~/backups/tinyllm/sft_v9_jarvis4_best` (not published).
 - 2026-12-08 arithmetic through the tool loop, 100 random operations: jarvis4 44/100, jarvis2 31/100; wrong expressions sent to `calc`. Tokenizer splitting numbers differently in question and call is a hypothesis.
 - 2026-12-08 jarvis3 (`runs/sft_v9_jarvis3`, 900 steps from `anneal_a`, val_loss 2.447, `scripts/run_jarvis_v3.sh`; not exported). Against jarvis2: facts said in chat 10/40 vs 2/40; neutral bench with tools, seeds 1-3: 16/19/15 vs 20/19/20 (calcul 2-3/8 vs 6-7/8, faits 1-2/9 vs 0/9, ignorance 0-3/4 vs 3-4/4); regression 16/21 vs 18/21; malformed tool output seen on arithmetic. Not a replacement for jarvis2.
 - 2026-12-08: native server applies repetition penalty and n-gram mask to the answer only (bench seeds: no loss). `sft_train.py` no longer requires `psutil`.
