@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build a self-contained folder and zip of the native server with a model.
-#   native/package.sh [model-dir]   -> exports/tinyllm-v9-jarvis2-native.zip
+#   native/package.sh [model-dir] [name]   -> exports/<name>.zip
 set -euo pipefail
 cd "$(dirname "$0")/.."
 model="${1:-exports/tinyllm-v9-jarvis2/tinyllm-v9}"
-name="tinyllm-v9-jarvis2-native"
+name="${2:-tinyllm-v9-jarvis2-native}"
 native/build.sh
 rm -rf "exports/$name" "exports/$name.zip"
 mkdir -p "exports/$name/build" "exports/$name/tinyllm-v9"
