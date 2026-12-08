@@ -1,40 +1,55 @@
 # Prompt de reprise sur PC Windows
 
-À coller dans Claude Code, ouvert à la racine du dépôt cloné.
+Sur le PC :
+
+```bash
+git clone https://github.com/dimitricl/LLM.git
+cd LLM
+git switch feat/native-engine
+```
+
+Puis coller dans Claude Code, ouvert à la racine du dépôt, tout ce qui suit le trait.
 
 ---
 
-Réponds en français ; code, commentaires et commits en anglais. Sois concis. Ne présente jamais une hypothèse comme un fait.
+Réponds en français ; code, identifiants, commentaires et commits en anglais. Sois concis, conclusion d'abord. Ne présente jamais une hypothèse ou une estimation comme une mesure. Aucune nouvelle dépendance, aucun push et aucune modification de release sans mon accord (le dépôt est public). Sauvegarde toute config avant de la modifier.
 
 ## Contexte
-Ce dépôt contient TinyLLM, un LLM entraîné de zéro avec MLX sur un Mac M4 (projet clos le 2026-11-18). Je repars sur une base propre sur ce PC : RTX 5060 8 Go, Ryzen 7 5700X, 32 Go de RAM, Windows. But : un petit modèle qui converse correctement en français.
+TinyLLM est un LLM entraîné de zéro avec MLX sur un Mac mini M4 (16 Go). J'envisage un nouveau modèle de zéro, de même taille et même poids (86,5 M de paramètres), qui converse mieux en français. Ce PC : RTX 5060 8 Go, Ryzen 7 5700X, 32 Go de RAM, Windows. Rien n'est encore décidé : on commence par mesurer.
 
-Lis d'abord `docs/ctx/PROJECT_STATUS.md`, `MODELS.md` et `docs/V9_RESULTS.md`. Le reste à la demande.
+Lis d'abord `docs/ctx/PROJECT_STATUS.md`, puis `docs/JARVIS_V9_V4.md` et `MODELS.md`. Le reste à la demande. Travaille sur une nouvelle branche partie de `feat/native-engine` (non fusionnée dans `main`).
 
-## Constats sur la version précédente
-- V9 : 86,5 M de paramètres, ~1,97 Md de tokens, val_loss 3,1587, ~4 000 tok/s sur M4 (5,7 jours).
-- Banc neutre de 45 cas : `anneal_a` 12, Jarvis v2 avec outils 20, LFM2.5-350M 39, LFM3-1.7B 42.
-- `anneal_a` faisait 21/21 au test de régression (mots-clés, cas familiers) mais 12/45 au banc neutre.
-- Données professeur (Qwen2.5-1.5B) : 39 acceptées sur 9 893 (doublons 4 871, sans ponctuation finale 2 703, trop longues 2 087). Hypothèse non vérifiée : réponses coupées à la génération.
-- SFT v8 : ~13 % de conversations à plusieurs tours dans le train.
-- L'annealing reposait sur peu de séquences et des réponses issues de listes fixes : le modèle ne généralise pas aux reformulations.
+## Où on en est (2026-12-08)
+- V9 : pré-entraînement de ~1,97 Md de tokens, val_loss 3,1587, ~4 000 tok/s sur M4 (5,7 jours).
+- Jarvis 2 reste la référence. Jarvis 4 (version d'essai) suit mieux une conversation (juge 29/38 contre 8/38) mais échoue à la non-régression (14/21, seuil 17). Environ 3 900 tok/s en fine-tuning sur M4.
+- Calcul avec la calculatrice : 44/100 (Jarvis 2 : 31/100). Le modèle envoie une mauvaise expression à l'outil.
+- Hypothèse non testée : le tokenizer BPE découpe un nombre différemment dans la question et dans l'appel (`45` contre `4` `5)`).
+- Connaissances faibles : 10 faits sur 40 donnés en conversation.
+- `native/` (moteur C/NEON, ~42 Mo de mémoire) ne tourne que sur Apple Silicon. Le modèle fini reviendra sur le Mac : garder l'architecture et le format d'export, sinon adapter le moteur.
+
+## Pistes pour un modèle de zéro (propositions, non validées)
+1. Tokenizer : un chiffre = un token ; chaque balise (`<tool>`, `<result>`, rôles) = un token.
+2. Corpus : moins de pages répétitives, beaucoup plus de dialogues en français, des exemples « document, question, réponse tirée du document » dès le pré-entraînement.
+3. 4 à 6 Md de tokens (12 à 17 jours à 4 000 tok/s, extrapolation).
+4. Fine-tuning multi-tours avec outils, et peut-être un outil de recherche locale de faits (stdlib).
+5. Avant un long run : un mini-modèle de quelques millions de paramètres pour vérifier calcul et recopie.
+6. Seuils fixés avant tout entraînement : calcul ≥ 90/100 (`scripts/bench_arithmetic.py`), conversation ≥ 29/38 (`scripts/eval_conversation.py`, final-turn seulement, à renforcer), non-régression ≥ 17/21.
+
+Les deux scripts d'évaluation passent par `native/` : sur ce PC, il faudra les brancher sur un autre moteur.
+
+## Données
+- Le corpus tokenisé de la release `tinyllm-v9-corpus` utilise l'ancien tokenizer : bon pour mesurer la vitesse, inutilisable avec un nouveau tokenizer.
+- Les textes bruts ont été supprimés : les retélécharger (sources et proportions dans `configs/pretrain_v9.json`, chargement dans `src/tinyllm/prepare.py` et `scripts/download_pretrain_v8.py`, à vérifier).
+- Tokenizer et checkpoints V9 : release `tinyllm-v9-checkpoints`. Le checkpoint Jarvis 4 n'est pas publié (inutile pour un modèle de zéro).
 
 ## Phase 1 : diagnostic (ne rien installer ni modifier sans mon accord)
 1. Vérifie GPU, pilote NVIDIA, CUDA, Python, `uv`, WSL2, espace disque.
-2. Détermine ce qui fonctionne ici. Compare :
-   - WSL2 + `mlx[cuda12]` (le code reste tel quel ; compatibilité RTX 5060 à vérifier) ;
-   - portage en PyTorch (Windows natif ou WSL2).
-   Consulte la documentation actuelle plutôt que ta mémoire.
+2. Compare, d'après la documentation actuelle et non ta mémoire : WSL2 + MLX CUDA (code inchangé, compatibilité RTX 5060 à vérifier) ; portage PyTorch (Windows natif ou WSL2).
 3. Rends un tableau (faisabilité, travail, risques) et une recommandation. Puis attends ma décision.
 
-## Phase 2 : mise en route
-- Propose la configuration, puis applique-la après accord. Sauvegarde toute config avant de la modifier.
-- Lance les tests. Un échec est déjà connu : `test_train_config_has_max_hours`.
-- Fais un essai de 20 à 50 steps avec `configs/pretrain_v9.json` (sortie dans un nouveau dossier) et mesure tok/s et VRAM. Corpus tokenisé : release GitHub `tinyllm-v9-corpus` (voir `MODELS.md`, vérifie les SHA256). La restauration depuis les releases n'a jamais été testée.
+## Phase 2 : mesure
+- Après accord, un essai d'environ 15 minutes à 86,5 M de paramètres (`configs/pretrain_v9.json`, sortie dans un nouveau dossier) : tok/s et VRAM.
+- Le portage ne vaut le coup que si le PC est au moins 2 à 3 fois plus rapide que le M4 (~4 000 tok/s). Sinon on entraîne sur le Mac.
+- La restauration depuis les releases n'a jamais été testée de bout en bout ; vérifie les SHA256. Un test échoue déjà : `test_train_config_has_max_hours`.
 
-## Phase 3 : plan, avant tout entraînement long
-1. Un test de conversation multi-tours avec des formulations absentes de l'entraînement (rappel du prénom, relances, accusés de réception, refus). Il sert de juge.
-2. Des données de dialogue en français, variées et multi-tours ; contrôle des rejets au filtrage avant d'entraîner.
-3. Compare honnêtement : modèle maison (de zéro ou depuis les checkpoints publiés) contre LoRA sur un petit modèle pré-entraîné, avec durée estimée à partir du débit mesuré. Vérifie les licences.
-
-Aucun entraînement de plus d'une heure sans mon accord, et toujours avec reprise possible par checkpoint.
+Aucun entraînement de plus d'une heure sans mon accord, toujours avec reprise par checkpoint, et mise en veille désactivée pour les longs runs.
