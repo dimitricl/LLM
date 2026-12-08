@@ -1,5 +1,5 @@
 # ARCHITECTURE
-Updated: 2026-11-18
+Updated: 2026-12-08
 
 - `src/tinyllm/model.py` TinyLM (MLX); `config.py` run/model/train configs; `checkpoint.py`.
 - Pretrain: `train.py`, `pretrain_v8.py`; data in `data.py`, `dataset.py`, `prepare.py`.
@@ -9,3 +9,4 @@ Updated: 2026-11-18
 - Eval: `scripts/chat_regression.py`, `general_probe.py`, `eval_quality.py`.
 - Data builders: `scripts/build_sft_v8.py`, `build_annealing_v8.py`, `filter_pretrain_v8.py`.
 - Git-ignored heavy dirs: `runs/`, `data/`, `exports/`.
+- Native inference (no MLX): `native/` (C engine, stdlib tokenizer and server), see `native/README.md`.

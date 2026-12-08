@@ -16,3 +16,6 @@
 - [ ] Port tool-aware streaming loop to scripts/serve.py (only the bundle server has it)
 - [ ] Runtime check: compare the model's final number with the tool result (copy errors)
 - [ ] Test exports/tinyllm-v9-jarvis2 on the MacBook Air (RAM, speed, persona over several turns)
+- [ ] Native engine: review and commit `feat/native-engine`; test on the MacBook Air
+- [ ] Native engine: faster prompt evaluation (380 ms for 400 tokens on M4)
+- [ ] Next SFT: add factual Q&A, drop most refusal templates (present in `build_annealing_v8.py`), lower the tool/arithmetic share (hypothesis: it causes `calc` calls on factual questions); check with `scripts/probe_knowledge.py`
