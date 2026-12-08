@@ -5,7 +5,7 @@ Sur le PC :
 ```bash
 git clone https://github.com/dimitricl/LLM.git
 cd LLM
-git switch feat/native-engine
+git switch feat/windows-cuda   # une fois la branche poussée
 ```
 
 Puis coller dans Claude Code, ouvert à la racine du dépôt, tout ce qui suit le trait.
@@ -15,9 +15,9 @@ Puis coller dans Claude Code, ouvert à la racine du dépôt, tout ce qui suit l
 Réponds en français ; code, identifiants, commentaires et commits en anglais. Sois concis, conclusion d'abord. Ne présente jamais une hypothèse ou une estimation comme une mesure. Aucune nouvelle dépendance, aucun push et aucune modification de release sans mon accord (le dépôt est public). Sauvegarde toute config avant de la modifier.
 
 ## Contexte
-TinyLLM est un LLM entraîné de zéro avec MLX sur un Mac mini M4 (16 Go). J'envisage un nouveau modèle de zéro, de même taille et même poids (86,5 M de paramètres), qui converse mieux en français. Ce PC : RTX 5060 8 Go, Ryzen 7 5700X, 32 Go de RAM, Windows. Rien n'est encore décidé : on commence par mesurer.
+TinyLLM est un LLM entraîné de zéro avec MLX sur un Mac mini M4 (16 Go). J'envisage un nouveau modèle de zéro, de même taille et même poids (86,5 M de paramètres), qui converse mieux en français. Ce PC : RTX 5060 8 Go, Ryzen 7 5700X, 32 Go de RAM, Windows. La plateforme est choisie et mesurée ; le modèle reste à décider.
 
-Lis d'abord `docs/ctx/PROJECT_STATUS.md`, puis `docs/JARVIS_V9_V4.md` et `MODELS.md`. Le reste à la demande. Travaille sur une nouvelle branche partie de `feat/native-engine` (non fusionnée dans `main`).
+Lis d'abord `docs/ctx/PROJECT_STATUS.md`, puis `docs/JARVIS_V9_V4.md` et `MODELS.md`. Le reste à la demande. Travaille sur la branche `feat/windows-cuda` (partie de `feat/native-engine`, non fusionnée dans `main`).
 
 ## Où on en est (2026-12-08)
 - V9 : pré-entraînement de ~1,97 Md de tokens, val_loss 3,1587, ~4 000 tok/s sur M4 (5,7 jours).
@@ -30,27 +30,31 @@ Lis d'abord `docs/ctx/PROJECT_STATUS.md`, puis `docs/JARVIS_V9_V4.md` et `MODELS
 ## Pistes pour un modèle de zéro (propositions, non validées)
 1. Tokenizer : un chiffre = un token ; chaque balise (`<tool>`, `<result>`, rôles) = un token.
 2. Corpus : moins de pages répétitives, beaucoup plus de dialogues en français, des exemples « document, question, réponse tirée du document » dès le pré-entraînement.
-3. 4 à 6 Md de tokens (12 à 17 jours à 4 000 tok/s, extrapolation).
+3. 4 à 6 Md de tokens (environ 2,6 à 3,9 jours sur le PC à 17 955 tok/s, extrapolation).
 4. Fine-tuning multi-tours avec outils, et peut-être un outil de recherche locale de faits (stdlib).
 5. Avant un long run : un mini-modèle de quelques millions de paramètres pour vérifier calcul et recopie.
 6. Seuils fixés avant tout entraînement : calcul ≥ 90/100 (`scripts/bench_arithmetic.py`), conversation ≥ 29/38 (`scripts/eval_conversation.py`, final-turn seulement, à renforcer), non-régression ≥ 17/21.
 
 Les deux scripts d'évaluation passent par `native/` : sur ce PC, il faudra les brancher sur un autre moteur.
 
+## Environnement du PC (déjà installé, vérifié le 2026-12-08)
+- MLX CUDA sous WSL2 (Ubuntu 26.04) : MLX 0.32.5 `cuda12`, Python 3.12, dépôt dans `~/LLM` (disque Linux, pas `/mnt/c`). Côté Windows : ni Python ni `uv`.
+- `uv sync --python 3.12` (ne pas ajouter de `.python-version` : le Mac serait affecté).
+- `MLX_ENABLE_TF32=0` et `MLX_USE_CUDA_GRAPHS=0` : posés par `tinyllm/__init__.py` sous Linux et par les scripts de run. Les garder : sans le premier un test de parité échoue, le second évite le bug MLX #4700 (sorties corrompues sur sm_120, ouvert le 2026-12-08).
+- Essai du 2026-12-03 (`docs/PROMPT_WINDOWS_REPONSE.md`, 50 steps) : ~22 400 tok/s avec graphes, ~19 800 sans.
+- Essai du 2026-12-08 (15 min, sans graphes) : 17 955 tok/s, 4,4 fois le M4 ; VRAM totale 5,0 Go sur 8 ; 63 °C au maximum ; aucune perte anormale.
+- Bancs d'évaluation et génération longue sur CUDA : non testés.
+
 ## Données
 - Le corpus tokenisé de la release `tinyllm-v9-corpus` utilise l'ancien tokenizer : bon pour mesurer la vitesse, inutilisable avec un nouveau tokenizer.
 - Les textes bruts ont été supprimés : les retélécharger (sources et proportions dans `configs/pretrain_v9.json`, chargement dans `src/tinyllm/prepare.py` et `scripts/download_pretrain_v8.py`, à vérifier).
 - Tokenizer et checkpoints V9 : release `tinyllm-v9-checkpoints`. Le checkpoint Jarvis 4 n'est pas publié (inutile pour un modèle de zéro).
 
-## Phase 1 : diagnostic (ne rien installer ni modifier sans mon accord)
-1. Vérifie GPU, pilote NVIDIA, CUDA, Python, `uv`, WSL2, espace disque.
-2. Compare, d'après la documentation actuelle et non ta mémoire : WSL2 + MLX CUDA (code inchangé, compatibilité RTX 5060 à vérifier) ; portage PyTorch (Windows natif ou WSL2).
-3. Rends un tableau (faisabilité, travail, risques) et une recommandation. Puis attends ma décision.
-
-## Phase 2 : mesure
-- Après accord, un essai d'environ 15 minutes à 86,5 M de paramètres (`configs/pretrain_v9.json`, sortie dans un nouveau dossier) : tok/s et VRAM.
-- Le portage ne vaut le coup que si le PC est au moins 2 à 3 fois plus rapide que le M4 (~4 000 tok/s). Sinon on entraîne sur le Mac.
-- La restauration depuis les releases n'a jamais été testée de bout en bout ; vérifie les SHA256. Un test échoue déjà : `test_train_config_has_max_hours`.
+## Suite
+- Le diagnostic et la mesure de débit sont faits : le PC dépasse le seuil de 2 à 3 fois le M4. Ne pas les refaire.
+- Restauration depuis les releases testée (checkpoints et corpus, SHA256 conformes ; exclure les fichiers `._*`). `pretrain_v9/best` : val_loss 3,15866.
+- Un test échoue déjà : `test_train_config_has_max_hours`.
+- À décider avec moi : tokenizer, corpus, essai sur mini-modèle (pistes ci-dessus), moteur pour les évaluations.
 
 Aucun entraînement de plus d'une heure sans mon accord, toujours avec reprise par checkpoint, et mise en veille désactivée pour les longs runs.
 
