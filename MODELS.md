@@ -24,12 +24,13 @@ problems (41/63 on seen wording, 6 to 10/63 otherwise), server RAM about 270 MB 
 
 ## `tinyllm-v9-jarvis2`: speed and memory (2026-12-08)
 
-Speed: `.venv/bin/python bench.py` (shipped in the bundle): 200 greedy tokens, end-of-sequence
+Speed: `.venv/bin/python bench.py` (shipped in the bundle; repo version:
+`scripts/bench.py --model <bundle>/tinyllm-v9`): 200 greedy tokens, end-of-sequence
 ignored, 10 runs after one warm-up, model only (no server overhead).
 
 | Machine | Median tok/s |
 |---|---|
-| Mac mini M4 (16 GB) | 400 |
+| Mac mini M4 (16 GB) | 400 and 432 (two separate series, the second with `scripts/bench.py`) |
 | MacBook Air M3 | 290 and 361 (two separate series) |
 
 Memory: server process, macOS `footprint` (physical footprint, as in Activity Monitor).
@@ -38,6 +39,6 @@ Memory: server process, macOS `footprint` (physical footprint, as in Activity Mo
 |---|---|---|
 | Just started (weights not loaded yet: MLX is lazy) | 51 MB | 51 MB |
 | After 20 requests | 269 MB (peak 272) | 277 MB (peak 279) |
-| After 200 requests | 264 MB (peak 272) | not measured |
+| After 200 requests | 264 MB (peak 272) | 279 MB (peak 280) |
 
 MLX arrays alone, during a 200-token generation on the M3: 112 MB peak.
