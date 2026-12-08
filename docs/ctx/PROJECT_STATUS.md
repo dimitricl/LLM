@@ -2,6 +2,8 @@
 Updated: 2026-12-08
 
 ## Current state
+- 2026-12-08 jarvis3 (`runs/sft_v9_jarvis3`, 900 steps from `anneal_a`, val_loss 2.447, `scripts/run_jarvis_v3.sh`; not exported). Against jarvis2: facts said in chat 10/40 vs 2/40; neutral bench with tools, seeds 1-3: 16/19/15 vs 20/19/20 (calcul 2-3/8 vs 6-7/8, faits 1-2/9 vs 0/9, ignorance 0-3/4 vs 3-4/4); regression 16/21 vs 18/21; malformed tool output seen on arithmetic. Not a replacement for jarvis2.
+- 2026-12-08: native server applies repetition penalty and n-gram mask to the answer only (bench seeds: no loss). `sft_train.py` no longer requires `psutil`.
 - 2026-12-08 (branch `feat/native-engine`, not committed): native engine in `native/` runs jarvis2 int8 without MLX. M4: server `phys_footprint_peak` 42 MB after 200 requests (RSS 152 MiB, weights are mapped file pages), 493 tok/s vs 426 MLX, 400-token prompt 380 ms vs 27 ms. Parity and limits: `native/README.md`.
 - 2026-12-08 knowledge probe (`scripts/probe_knowledge.py`, 40 facts, one run, noise of about 3 points on a score): multiple choice (chance 10, "no context" 11-13): pretrained 20, jarvis2 completion 20, jarvis2 chat format 15. Right word in a greedy answer: pretrained completion 6, jarvis2 completion 11, jarvis2 chat 2, anneal_a chat 3. In chat, jarvis2 often calls `calc` or refuses on factual questions (also seen on the int8 bundle: spot check, 4 questions). `~/backups/tinyllm/sft_v9_jarvis2_best` re-quantized equals the bundle (370/370 tensors).
 - 2026-12-03: restart planned on a Windows PC (RTX 5060 8 GB, Ryzen 7 5700X, 32 GB) — see `docs/PROMPT_WINDOWS.md` (pushed, f6313bf). Windows inference and CUDA training untested; PyPI has Windows wheels for `mlx` / `mlx-cpu` 0.32.5.

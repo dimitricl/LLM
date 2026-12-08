@@ -230,8 +230,10 @@ class InferenceWorker:
             if cancel.is_set() or model.position >= self._context_len:
                 break
 
+            # Penalties look at the answer only: applied to the prompt too, they
+            # push the model away from the words of the question.
             token = model.sample(
-                prompt_ids + generated, temperature, top_k, top_p,
+                generated, temperature, top_k, top_p,
                 repetition_penalty, no_repeat_ngram_size,
             )
             if token == tokenizer.eos_id or token == tokenizer.user_id:

@@ -33,6 +33,8 @@ one an exact tie in MLX.
 
 ## Differences with the MLX server
 
+- Repetition penalty and no-repeat n-gram look at the answer only. The MLX server also applies them
+  to the prompt, which turned "capitale de l'Italie ?" into an answer about Spain.
 - Sampled text (temperature > 0) differs for a given seed: other random generator, same distribution.
 - `memory_bytes` is the physical footprint, not RSS.
 - Streaming no longer sends `U+FFFD` when an accented character spans two tokens.
@@ -40,4 +42,9 @@ one an exact tie in MLX.
 - The weights are clean file pages: not counted in the footprint, but resident while used and
   re-read from disk if macOS evicts them.
 
-Not tested: MacBook Air (M3), macOS versions other than 27.2, long uptime.
+## MacBook Air M3 (2026-12-08, `test.sh` of the zip, run by the user)
+
+`phys_footprint_peak` 41 MB after 100 requests, 400 tok/s generation, 434 ms for a 400-token
+prompt (MLX bundle on this machine, earlier series: 290 and 361 tok/s, peak 272 MB).
+
+Not tested: macOS versions other than 27.2, long uptime.

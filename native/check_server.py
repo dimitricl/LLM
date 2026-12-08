@@ -101,7 +101,8 @@ def main() -> None:
     new, new_url = start([sys.executable, "-B", str(ROOT / "native/server.py")])
     try:
         total, differences, broken = 0, [], 0
-        greedy = {"temperature": 0, "max_tokens": 100}
+        # Penalties off: the two servers apply them to different histories.
+        greedy = {"temperature": 0, "max_tokens": 100, "repetition_penalty": 1.0, "no_repeat_ngram_size": 0}
         for messages in conversations():
             total += 1
             expected = answer(old_url, messages, **greedy)

@@ -7,6 +7,7 @@ import json
 import math
 import shutil
 import signal
+import sys
 import time
 from pathlib import Path
 
@@ -14,7 +15,6 @@ import mlx.core as mx
 import mlx.nn as nn
 import mlx.optimizers as optim
 import numpy as np
-import psutil
 from mlx.utils import tree_flatten, tree_map
 
 from tinyllm.checkpoint import load_checkpoint, save_checkpoint
@@ -32,13 +32,23 @@ def request_stop(signum, frame) -> None:
 
 
 def get_memory_usage() -> dict:
-    """Get current memory usage in GB."""
-    process = psutil.Process()
-    mem_info = process.memory_info()
-    return {
-        "rss_gb": mem_info.rss / (1024**3),
-        "vms_gb": mem_info.vms / (1024**3),
-    }
+    """Resident memory in GB, for the training log.
+
+    ``psutil`` is not a declared dependency: without it, report the peak RSS
+    from the standard library (bytes on macOS, KiB on Linux; 0 elsewhere).
+    """
+    try:
+        import psutil
+    except ImportError:
+        try:
+            import resource
+        except ImportError:
+            return {"rss_gb": 0.0, "vms_gb": 0.0}
+        unit = 1 if sys.platform == "darwin" else 1024
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit / 1024**3
+        return {"rss_gb": peak, "vms_gb": 0.0}  # virtual size needs psutil
+    info = psutil.Process().memory_info()
+    return {"rss_gb": info.rss / 1024**3, "vms_gb": info.vms / 1024**3}
 
 
 def cast_tree(tree, dtype):
